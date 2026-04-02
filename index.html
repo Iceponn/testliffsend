@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Success</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background-color: #f4f7f6; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #00b900; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="loading" class="loader"></div>
+
+    <script>
+        async function main() {
+            try {
+                // 1. Initialize LIFF
+                await liff.init({ liffId: "2008366647-Xdc8aSS6" }); 
+
+                if (!liff.isLoggedIn()) {
+                    liff.login();
+                    return;
+                }
+
+                // 2. Show Success Popup
+                Swal.fire({
+                    title: 'Registration Success!',
+                    text: 'Sending your confirmation card...',
+                    icon: 'success',
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => {
+                    sendFlexMessage();
+                });
+
+            } catch (err) {
+                console.error("LIFF Initialization failed", err);
+            }
+        }
+
+        async function sendFlexMessage() {
+            try {
+                // 3. Define the 1:1 Flex Message
+                const flexContent = {
+                    type: "bubble",
+                    hero: {
+                        type: "image",
+                        url: "https://www.aia.co.th/content/dam/th-wise/images/th/LINE/HST.png", // Replace with your image URL
+                        size: "full",
+                        aspectRatio: "1:1",
+                        aspectMode: "cover"
+                    },
+                    body: {
+                        type: "box",
+                        layout: "vertical",
+                        contents: [
+                            { type: "text", text: "Registration Confirmed", weight: "bold", size: "xl" }
+                        ]
+                    }
+                };
+
+                // 4. Send Message and Close LIFF
+                await liff.sendMessages([{
+                    type: "flex",
+                    altText: "Registration Success",
+                    contents: flexContent
+                }]);
+
+                liff.closeWindow(); // Auto-close after sending
+            } catch (error) {
+                Swal.fire('Error', 'Could not send message. Please ensure you have granted permissions.', 'error');
+                console.error("Error sending message: ", error);
+            }
+        }
+
+        main();
+    </script>
+</body>
+</html>
